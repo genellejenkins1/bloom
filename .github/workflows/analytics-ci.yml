@@ -18,7 +18,7 @@ jobs:
           cache: pip
 
       - name: Install dependencies
-        run: pip install scikit-learn pandas numpy matplotlib
+        run: pip install -r analytics/requirements.txt
 
       - name: Login anomaly detection
         run: python analytics/login_anomaly.py

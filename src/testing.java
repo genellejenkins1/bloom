@@ -99,6 +99,7 @@ public class testing {
 
     /**
      * Verifies backup functionality by group.
+     * NOTE: BackupService was a planned class (course phase 4 stub); not implemented in final build.
      */
     private static boolean testBackupByGroup() {
         try {
