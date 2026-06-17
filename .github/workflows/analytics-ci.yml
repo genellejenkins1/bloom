@@ -1,0 +1,30 @@
+name: Analytics CI
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+
+jobs:
+  analytics:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install scikit-learn pandas numpy matplotlib
+
+      - name: Login anomaly detection
+        run: python analytics/login_anomaly.py
+
+      - name: Usage analytics dashboard
+        run: python analytics/usage_analytics.py
+
+      - name: Semantic help search
+        run: python analytics/semantic_help_search.py "how do I reset my password" --k 3

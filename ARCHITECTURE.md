@@ -1,0 +1,61 @@
+# Bloom — Architecture
+
+## Screen flow
+
+```mermaid
+flowchart TD
+    A[InitialLogin / LoginPage] -->|first run| B[SetupPage<br/>create initial admin]
+    A -->|invited user| C[Redeem InvitationCode]
+    C --> B
+    A -->|returning user| D[RoleSelectionPage]
+    B --> D
+    D -->|Admin| E[AdminDashboard]
+    D -->|Instructor / Student| F[UserDashboard]
+    E --> G[UserListPage]
+    E --> H[InviteUserPage]
+    E --> I[AddRemoveRolePage]
+    E --> J[DeleteUserPage]
+    E --> K[ResetPasswordPage]
+    E --> L[Help: Create / View / Detail / Restore]
+    F --> L
+```
+
+## Data model
+
+```mermaid
+erDiagram
+    USERS {
+        int user_id PK
+        text username "unique"
+        text password
+        text first_name
+        text last_name
+        text email
+        int is_admin "default 0"
+        int is_set_up "default 0"
+    }
+    INVITATIONS {
+        text username
+        text email
+        text invitation_code "6-digit OTP"
+        text role "Admin|Instructor|Student"
+        int is_used "default 0"
+    }
+    USERS ||--o{ INVITATIONS : "provisioned by"
+```
+
+## Key classes
+
+| Class | Responsibility |
+|---|---|
+| `InitialLogin` / `LoginPage` | Entry point, authentication |
+| `SetupPage` | First-time account/admin setup |
+| `InvitationCode` | Generate + persist single-use 6-digit codes (`SecureRandom`) |
+| `InviteUserPage` | Admin issues invitations (username/email/role) |
+| `RoleSelectionPage` | Route by role (Admin / Instructor / Student) |
+| `AdminDashboard` / `UserDashboard` | Role-scoped landing pages |
+| `UserListPage`, `AddRemoveRolePage`, `DeleteUserPage` | User management |
+| `ResetPasswordPage` | Credential reset |
+| `HelpArticle`, `ArticleUtils`, `*ArticlePage` | Help knowledge base (CRUD + restore) |
+| `SQL`, `DatabaseConnection` | SQLite schema + connections |
+```

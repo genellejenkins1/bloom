@@ -1,0 +1,25 @@
+# Build output
+bin/
+out/
+*.class
+
+# Eclipse / IDE
+.settings/
+.metadata/
+# .project and .classpath are committed intentionally — needed for Eclipse import
+
+# SQLite databases (regenerated at runtime; may contain test users)
+*.db
+.databases/
+
+# OS
+.DS_Store
+
+# Analytics demo artifacts
+*.db-journal
+analytics/outputs/*.db
+analytics/outputs/*.db-journal
+__pycache__/
+*.pyc
+.ipynb_checkpoints/
+**/.ipynb_checkpoints/
