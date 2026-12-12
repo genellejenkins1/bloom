@@ -31,12 +31,14 @@ public class SetupPage {
     private String loginPassword; // Store the password from LoginPage for confirmation
     private String role; // Store the user role from the invitation
     private boolean isAdmin; // Track if the user is an admin
+    private String invitationCode; // The invitation code redeemed during setup (null for first admin)
 
     // Constructor now requires primaryStage, username, loginPassword, and isAdmin
     public SetupPage(Stage primaryStage, String username, String loginPassword, String invitationCode) {
         this.primaryStage = primaryStage;
         this.username = username; // Receive the username from the previous page
         this.loginPassword = loginPassword; // Store the password from the login page
+        this.invitationCode = invitationCode;
 
         // Check if the invitation code is provided
         if (invitationCode == null || invitationCode.isEmpty()) {
@@ -104,7 +106,7 @@ public class SetupPage {
                     // Insert the user info into the database
                     if (insertUserIntoDatabase(username, loginPassword, firstName, lastName, middleName, preferredName, emailField.getText(), assignedRole, isAdmin)) {
                         // Mark the invitation as used
-                        markUsedAfterActivation(username); // Pass the username to mark the invitation as used
+                        markUsedAfterActivation(); // Mark this specific invitation code as used
 
                         // Redirect based on admin status
                         if (isAdmin) {
@@ -113,7 +115,7 @@ public class SetupPage {
                             adminDashboard.show();
                         } else {
                             // Redirect to Role Selection Page after successful update
-                            RoleSelectionPage roleSelectionPage = new RoleSelectionPage(primaryStage);
+                            RoleSelectionPage roleSelectionPage = new RoleSelectionPage(primaryStage, assignedRole);
                             roleSelectionPage.show();
                         }
                     } else {
@@ -164,7 +166,7 @@ public class SetupPage {
         String insertUserSQL = "INSERT INTO Users (username, password, first_name, last_name, middle_name, preferred_name, email, role, is_admin, is_set_up) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 1)";
         try (Connection conn = DatabaseConnection.connect(); PreparedStatement stmt = conn.prepareStatement(insertUserSQL)) {
             stmt.setString(1, username);
-            stmt.setString(2, password);
+            stmt.setString(2, PasswordUtil.hash(password)); // salted PBKDF2, never plaintext
             stmt.setString(3, firstName);
             stmt.setString(4, lastName);
             stmt.setString(5, middleName);
@@ -180,10 +182,13 @@ public class SetupPage {
         }
     }
 
-    private void markUsedAfterActivation(String username) {
-        String updateInvitationSQL = "UPDATE Invitations SET is_used = 1 WHERE email = ?"; // Ensure to fetch the correct invitation based on email or other unique identifier
+    private void markUsedAfterActivation() {
+        if (invitationCode == null || invitationCode.isEmpty()) {
+            return; // first admin account: no invitation to consume
+        }
+        String updateInvitationSQL = "UPDATE Invitations SET is_used = 1 WHERE invitation_code = ?";
         try (Connection conn = DatabaseConnection.connect(); PreparedStatement stmt = conn.prepareStatement(updateInvitationSQL)) {
-            stmt.setString(1, email);
+            stmt.setString(1, invitationCode);
             stmt.executeUpdate();
         } catch (SQLException e) {
             e.printStackTrace();

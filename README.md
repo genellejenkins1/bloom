@@ -1,14 +1,15 @@
 # Bloom — Role-Based Access & Help System
 
 [![Analytics CI](https://github.com/genellejenkins1/bloom/actions/workflows/analytics-ci.yml/badge.svg)](https://github.com/genellejenkins1/bloom/actions/workflows/analytics-ci.yml)
+[![Java tests](https://github.com/genellejenkins1/bloom/actions/workflows/java-tests.yml/badge.svg)](https://github.com/genellejenkins1/bloom/actions/workflows/java-tests.yml)
 [![Java 17](https://img.shields.io/badge/java-17-orange.svg)](https://openjdk.org/projects/jdk/17/)
 [![Python 3.11](https://img.shields.io/badge/python-3.11-blue.svg)](https://www.python.org/)
 
 Bloom is a JavaFX desktop application with SQLite persistence that manages secure,
 invitation-based onboarding and role-aware access for an education platform. Users
-are provisioned by an admin, onboard with a one-time invitation code, and then see
-an interface scoped to their role — **Admin**, **Instructor**, or **Student** —
-including a built-in help-article knowledge base.
+are provisioned by an admin, onboard with a one-time invitation code, and can enter only the roles
+they were granted (**Admin**, **Instructor**, or **Student**). Admins get user and
+invitation management; all roles get a built-in help-article knowledge base.
 
 Built as a five-person team project (ASU, Group 39, Fall 2024). See
 [Contributions](#contributions) for my specific role.
@@ -17,7 +18,7 @@ Built as a five-person team project (ASU, Group 39, Fall 2024). See
 
 ## Screenshots
 
-**Login anomaly detection** — IsolationForest flagging off-hours / high-failed-attempt sessions:
+**Login anomaly detection** — IsolationForest flagging off-hours / high-failed-attempt sessions (synthetic logs):
 
 ![Login Anomaly Detection](analytics/outputs/login_anomalies.png)
 
@@ -99,13 +100,16 @@ are added by invitation.
 
 ## Tests
 
-JUnit 5 tests live in `tests/`. The included `InvitationCodeTest` verifies the
-one-time-code generator's format and randomness properties:
+JUnit 5 tests live in `tests/` and run in CI on every push:
+
+- `InvitationCodeTest`: code length, numeric format, uniqueness across 5,000 draws
+- `PasswordUtilTest`: no plaintext in hashes, random salts, correct-vs-wrong password
+- `RoleAccessTest`: a Student cannot enter the Admin role; only held roles are allowed
 
 ```bash
 # Compile and run with JUnit 5 on the classpath (junit-platform-console-standalone):
-javac -cp .:junit-platform-console-standalone.jar -d out src/InvitationCode.java tests/InvitationCodeTest.java
-java  -jar junit-platform-console-standalone.jar -cp out --select-class asuHelloWorldJavaFX.InvitationCodeTest
+javac -cp .:junit-platform-console-standalone.jar -d out src/InvitationCode.java src/DatabaseConnection.java src/PasswordUtil.java src/RoleAccess.java tests/*.java
+java  -jar junit-platform-console-standalone.jar -cp out --scan-classpath
 ```
 
 ---
@@ -118,17 +122,25 @@ distributed across the team for the course. I built and own the secure
 invitation-code onboarding system (random, single-use, role-bound codes and the
 invite/redeem flow) and the access-control testing across user scenarios.
 
-The source-file headers credit the full team; this was a **team project where I was the lead/primary developer**. Naming the specific modules I built (invitation system, role routing, access-control tests) makes the contribution concrete for any reviewer who opens the files.
+The source-file headers credit the full team. After the course I made the following changes on my own: salted password hashing, role-selection enforcement, the JUnit tests, and the Python analytics companion.
 
 ## ML / AI analytics companion
 
-A Python analytics layer in [`analytics/`](analytics/) adds: **semantic search + RAG** over the help articles (embeddings/pgvector-ready), **login anomaly detection** (IsolationForest), and a **usage-analytics dashboard** (SQL + pandas). See [`analytics/README.md`](analytics/README.md).
+A Python analytics layer in [`analytics/`](analytics/), added after the course, provides: **help-article retrieval** (TF-IDF by default, optional sentence-transformer embeddings) with optional LLM answers, **login anomaly detection** (IsolationForest), and a **usage-analytics dashboard** (SQL + pandas). All three currently run on synthetic logs and a demo database; the Java app does not yet write login events. See [`analytics/README.md`](analytics/README.md).
 
 ## Security note
 
-Invitation codes are generated with `SecureRandom` (not `java.util.Random`),
-formatted to a fixed six digits, stored with an `is_used` flag for single-use
-enforcement, and bound to a specific username/email/role at issue time. A
-production hardening pass would add code expiry timestamps, rate-limited redemption,
-and hashed-at-rest passwords (the coursework version stores credentials in plain
-text — see roadmap).
+- **Invitation codes** are generated with `SecureRandom` (not `java.util.Random`),
+  uniform over all six-digit values, bound to the roles an admin assigns, and
+  consumed by code (`is_used = 1`) when the account is activated.
+- **Passwords** are stored as salted PBKDF2-HMAC-SHA256 hashes (210,000 iterations,
+  JDK only; see `PasswordUtil`) and checked with a constant-time comparison.
+  Accounts created by the original coursework build, which stored plaintext, are
+  upgraded to a hash the next time they log in.
+- **Roles** are enforced: the role picker lists only roles the user holds, and the
+  choice is re-checked before routing (`RoleAccess`), so a Student cannot open the
+  Admin dashboard. Single-role users are routed directly.
+
+Not yet done (a production pass would add these): code expiry timestamps,
+rate-limited login and redemption, separate Instructor and Student dashboards,
+and session handling.

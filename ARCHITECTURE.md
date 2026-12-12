@@ -27,7 +27,7 @@ erDiagram
     USERS {
         int user_id PK
         text username "unique"
-        text password
+        text password "PBKDF2 hash"
         text first_name
         text last_name
         text email

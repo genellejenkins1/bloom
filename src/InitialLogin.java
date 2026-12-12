@@ -108,7 +108,7 @@ public class InitialLogin {
         try (Connection conn = DatabaseConnection.connect();
              PreparedStatement stmt = conn.prepareStatement(query)) {
             stmt.setString(1, username);
-            stmt.setString(2, password);
+            stmt.setString(2, PasswordUtil.hash(password)); // salted PBKDF2, never plaintext
             stmt.setBoolean(3, true); // Set as admin
             stmt.setBoolean(4, false);// Mark as set up
             stmt.setString(5, "ADMIN");

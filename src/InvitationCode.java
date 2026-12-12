@@ -21,7 +21,7 @@ public class InvitationCode {
     // Method to generate a random OTP (invitation code)
     public static String generateOTP() {
         SecureRandom random = new SecureRandom();
-        int otp = random.nextInt(999999);  // Generate a 6-digit random number
+        int otp = random.nextInt(1_000_000);  // Uniform over 000000-999999
         return String.format("%06d", otp);
     }
 
