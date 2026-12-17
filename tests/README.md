@@ -1,18 +1,10 @@
 # Bloom Tests
 
-JUnit 5 unit tests for Bloom's security-relevant logic.
+JUnit 5 tests, run in CI on every push:
 
-- `InvitationCodeTest.java` — verifies the one-time invitation-code generator
-  (`InvitationCode.generateOTP()`): fixed six-digit length, numeric/zero-padded
-  format, uniqueness across 5,000 draws, and non-constant output.
+- `InvitationCodeTest`: six-digit length, numeric format, uniqueness across 5,000 draws
+- `PasswordUtilTest`: salted hashes, no plaintext, correct-vs-wrong password
+- `RoleAccessTest`: users can enter only the roles they hold
+- `DatabaseSchemaTest`: first run creates every table and column the app queries
 
-## Run
-
-Download `junit-platform-console-standalone.jar` (JUnit 5), then:
-
-```bash
-javac -cp .:junit-platform-console-standalone.jar -d out \
-    ../src/InvitationCode.java InvitationCodeTest.java
-java -jar junit-platform-console-standalone.jar \
-    -cp out --select-class asuHelloWorldJavaFX.InvitationCodeTest
-```
+See the [project README](../README.md#tests) for the commands.

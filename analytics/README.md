@@ -29,8 +29,8 @@ python analytics/usage_analytics.py
 ## How this maps to production
 - **Semantic search** uses TF-IDF by default so it runs with zero downloads, but the
   retrieval interface is identical to an embeddings backend. Swapping in
-  `sentence-transformers` (or an API embedding model) + **pgvector** turns this into the
-  embedding pipeline / recommendation pattern described on my resume — same code path.
+  `sentence-transformers` (or an API embedding model) + **pgvector** would turn this into an
+  embedding search pipeline.
 - **Anomaly detection** engineers behavioral features (off-hours, failed-attempt
   counts, privilege level) and flags outliers; in production the app would write a real
   `AccessLog` table and this would run on a schedule.

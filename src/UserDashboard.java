@@ -33,28 +33,28 @@ public class UserDashboard {
         userLayout.setAlignment(Pos.CENTER);
         userLayout.setStyle("-fx-background-color: #FFFFFF;");
 
-        Label appNameLabel = new Label("Instructor Dashboard");
+        Label appNameLabel = new Label("User Dashboard");
         appNameLabel.setStyle("-fx-font-size: 24px;");
 
         Button logoutButton = new Button("Logout");
         logoutButton.setOnAction(e -> new LoginPage(primaryStage).show());
 
-        // Buttons for instructors to create and view articles
+        // Shared by instructors and students: create, view, and restore articles
         Button createArticleButton = new Button("Create Help Article");
         createArticleButton.setOnAction(e -> {
-            CreateHelpArticlePage createHelpArticlePage = new CreateHelpArticlePage(primaryStage, "Instrcutor"); // Remove role parameter
+            CreateHelpArticlePage createHelpArticlePage = new CreateHelpArticlePage(primaryStage, "User"); // Remove role parameter
             createHelpArticlePage.show();
         });
 
         Button viewArticlesButton = new Button("View Help Articles");
         viewArticlesButton.setOnAction(e -> {
-            ViewHelpArticlesPage viewHelpArticlesPage = new ViewHelpArticlesPage(primaryStage, "Instrcutor"); // Remove role parameter
+            ViewHelpArticlesPage viewHelpArticlesPage = new ViewHelpArticlesPage(primaryStage, "User"); // Remove role parameter
             viewHelpArticlesPage.show();
         });
 
         Button restoreButton = new Button("Restore Articles");
         restoreButton.setOnAction(e -> {
-            RestoreArticlesPage restoreArticlesPage = new RestoreArticlesPage(primaryStage,  "Instrcutor");
+            RestoreArticlesPage restoreArticlesPage = new RestoreArticlesPage(primaryStage,  "User");
             Scene scene = new Scene(restoreArticlesPage, 600, 400);
             primaryStage.setScene(scene);
             primaryStage.setTitle("Restore Articles");
@@ -65,7 +65,7 @@ public class UserDashboard {
 
         Scene userScene = new Scene(userLayout, 600, 400);
         primaryStage.setScene(userScene);
-        primaryStage.setTitle("Instructor Dashboard");
+        primaryStage.setTitle("User Dashboard");
         primaryStage.show();
     }
 }

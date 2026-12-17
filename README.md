@@ -37,14 +37,15 @@ Built as a five-person team project (ASU, Group 39, Fall 2024). See
   backed by `java.security.SecureRandom`) is generated and stored; the invited user
   redeems it on first login.
 - **Role-based access control.** Three roles (Admin / Instructor / Student) route
-  users to different dashboards and capabilities. A user may hold multiple roles.
+  admins to an admin dashboard and everyone else to a shared user dashboard. A user may
+  hold multiple roles.
 - **Account lifecycle.** First-time setup, password reset, and admin-driven user
   add/remove and role assignment.
 - **Help-article knowledge base.** Create, view, read in detail, and restore
   (soft-delete recovery) help articles.
-- **SQLite persistence.** Schema and connections managed in `SQL.java` /
-  `DatabaseConnection.java`; `Users` and `Invitations` tables with uniqueness and
-  default constraints.
+- **SQLite persistence.** Schema and connections are managed in
+  `DatabaseConnection.java`, which creates the `Users`, `Invitations`, and
+  `HelpArticles` tables on first run.
 
 ---
 
@@ -74,11 +75,13 @@ LoginPage / InitialLogin ──> InvitationCode redemption ──> SetupPage
                                    Help: Create / View / Detail / Restore
 ```
 
-Data lives in two core SQLite tables:
+Data lives in three SQLite tables:
 
-- **`Users`** — `user_id` (PK), `username` (unique), `password`, name fields,
-  `email`, `is_admin`, `is_set_up`.
-- **`Invitations`** — `username`, `email`, `invitation_code`, `role`, `is_used`.
+- **`Users`**: `id` (PK), `username`, `password` (PBKDF2 hash), name fields,
+  `email`, `role`, `is_admin`, `is_set_up`.
+- **`Invitations`**: `id` (PK), `username`, `email`, `invitation_code`, `role`, `is_used`.
+- **`HelpArticles`**: `id` (PK), `title`, `description`, `keywords`, `group_name`, `body`,
+  `level`, `links`, `deleted` (soft delete).
 
 ---
 
@@ -88,9 +91,9 @@ Data lives in two core SQLite tables:
 
 ```bash
 # From Eclipse: import as an existing project (build.fxbuild / .classpath included),
-# ensure libs/sqlite-jdbc-3.46.1.3.jar is on the classpath, then run InitialLogin.
+# ensure libs/sqlite-jdbc-3.46.1.3.jar is on the classpath, then run ASUHelloWorldJavaFX.
 
-# The app creates appDatabase.db on first run (see SQL.createNewTable()).
+# The app creates appDatabase.db on first run (see DatabaseConnection.initializeDatabase()).
 ```
 
 The first launched account is provisioned as the initial admin; subsequent users
@@ -105,11 +108,12 @@ JUnit 5 tests live in `tests/` and run in CI on every push:
 - `InvitationCodeTest`: code length, numeric format, uniqueness across 5,000 draws
 - `PasswordUtilTest`: no plaintext in hashes, random salts, correct-vs-wrong password
 - `RoleAccessTest`: a Student cannot enter the Admin role; only held roles are allowed
+- `DatabaseSchemaTest`: first run creates every table and column the app queries
 
 ```bash
-# Compile and run with JUnit 5 on the classpath (junit-platform-console-standalone):
-javac -cp .:junit-platform-console-standalone.jar -d out src/InvitationCode.java src/DatabaseConnection.java src/PasswordUtil.java src/RoleAccess.java tests/*.java
-java  -jar junit-platform-console-standalone.jar -cp out --scan-classpath
+# Run from the repo root, with junit-platform-console-standalone.jar saved as junit.jar
+javac -cp junit.jar -d out src/InvitationCode.java src/DatabaseConnection.java src/PasswordUtil.java src/RoleAccess.java tests/*.java
+java -jar junit.jar execute -cp out:libs/sqlite-jdbc-3.46.1.3.jar --scan-classpath
 ```
 
 ---

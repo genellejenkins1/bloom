@@ -27,4 +27,4 @@ jobs:
           src/PasswordUtil.java src/RoleAccess.java tests/*.java
 
       - name: Run tests
-        run: java -jar junit.jar execute -cp out --scan-classpath --fail-if-no-tests
+        run: java -jar junit.jar execute -cp out:libs/sqlite-jdbc-3.46.1.3.jar --scan-classpath --fail-if-no-tests

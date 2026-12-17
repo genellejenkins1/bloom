@@ -25,14 +25,15 @@ flowchart TD
 ```mermaid
 erDiagram
     USERS {
-        int user_id PK
-        text username "unique"
+        int id PK
+        text username
         text password "PBKDF2 hash"
         text first_name
         text last_name
         text email
-        int is_admin "default 0"
-        int is_set_up "default 0"
+        text role "comma-separated"
+        int is_admin
+        int is_set_up
     }
     INVITATIONS {
         text username
@@ -40,6 +41,14 @@ erDiagram
         text invitation_code "6-digit OTP"
         text role "Admin|Instructor|Student"
         int is_used "default 0"
+    }
+    HELP_ARTICLES {
+        int id PK
+        text title
+        text description
+        text body
+        text level
+        int deleted "default 0"
     }
     USERS ||--o{ INVITATIONS : "provisioned by"
 ```
@@ -53,9 +62,9 @@ erDiagram
 | `InvitationCode` | Generate + persist single-use 6-digit codes (`SecureRandom`) |
 | `InviteUserPage` | Admin issues invitations (username/email/role) |
 | `RoleSelectionPage` | Route by role (Admin / Instructor / Student) |
-| `AdminDashboard` / `UserDashboard` | Role-scoped landing pages |
+| `AdminDashboard` / `UserDashboard` | Admin landing page; shared landing page for Instructors and Students |
 | `UserListPage`, `AddRemoveRolePage`, `DeleteUserPage` | User management |
 | `ResetPasswordPage` | Credential reset |
 | `HelpArticle`, `ArticleUtils`, `*ArticlePage` | Help knowledge base (CRUD + restore) |
-| `SQL`, `DatabaseConnection` | SQLite schema + connections |
+| `DatabaseConnection` | SQLite schema + connections |
 ```
