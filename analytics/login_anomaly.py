@@ -26,7 +26,7 @@ def synth_logs(n_users=40, days=30, seed=7):
             for _ in range(rng.poisson(1.2)):                      # normal logins
                 hour = int(np.clip(rng.normal(13, 3), 0, 23))      # daytime
                 rows.append((u, role, d, hour, 0, 1))              # 0 fails, success
-    # Inject anomalies: brute-force (many fails), off-hours admin, rapid retries
+    # Inject anomalies: 15 off-hours brute-force sessions (many failed attempts)
     for _ in range(15):
         u = rng.integers(1, n_users + 1)
         rows.append((u, "Student", rng.integers(0, days), int(rng.integers(0, 5)),
