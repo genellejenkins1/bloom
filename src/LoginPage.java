@@ -78,15 +78,25 @@ public class LoginPage {
             ResultSet rs = stmt.executeQuery();
 
             if (rs.next()) {
-                // User found, handle login as before
+                // User found: read every column before any write on this connection
                 String storedPassword = rs.getString("password");
+                String roles = rs.getString("role");
+                boolean isAdmin = rs.getBoolean("is_admin");
+                boolean isSetUp = rs.getBoolean("is_set_up");
+                String userName = rs.getString("username");
+                rs.close();
 
-                // Compare the stored password with the entered password
-                if (storedPassword.equals(password)) {
-                    boolean isAdmin = rs.getBoolean("is_admin");
-                    boolean isSetUp = rs.getBoolean("is_set_up");
-                    String userName = rs.getString("username");
-
+                // Verify against the salted PBKDF2 hash. Accounts created before hashing
+                // was added still hold plaintext: accept them once, then upgrade to a hash.
+                boolean ok = PasswordUtil.verify(password, storedPassword);
+                if (!ok && storedPassword != null && !PasswordUtil.isHashed(storedPassword)
+                        && java.security.MessageDigest.isEqual(
+                               storedPassword.getBytes(java.nio.charset.StandardCharsets.UTF_8),
+                               password.getBytes(java.nio.charset.StandardCharsets.UTF_8))) {
+                    ok = true;
+                    upgradeLegacyPassword(conn, userName, password);
+                }
+                if (ok) {
                     if (!isSetUp) {
                         // Redirect to Setup Page
                         SetupPage setupPage = new SetupPage(primaryStage, userName, password, adminKey); // Pass password to SetupPage
@@ -97,7 +107,7 @@ public class LoginPage {
                         adminDashboard.show();
                     } else {
                         // Redirect to Role Selection if multiple roles
-                        RoleSelectionPage roleSelectionPage = new RoleSelectionPage(primaryStage);
+                        RoleSelectionPage roleSelectionPage = new RoleSelectionPage(primaryStage, roles);
                         roleSelectionPage.show();
                     }
                 } else {
@@ -138,6 +148,17 @@ public class LoginPage {
         }
     }
 
+
+    private void upgradeLegacyPassword(Connection conn, String username, String password) {
+        String sql = "UPDATE Users SET password = ? WHERE username = ?";
+        try (PreparedStatement up = conn.prepareStatement(sql)) {
+            up.setString(1, PasswordUtil.hash(password));
+            up.setString(2, username);
+            up.executeUpdate();
+        } catch (SQLException e) {
+            e.printStackTrace();
+        }
+    }
 
     private void showAlert(String title, String header, String content) {
         Alert alert = new Alert(Alert.AlertType.ERROR);
