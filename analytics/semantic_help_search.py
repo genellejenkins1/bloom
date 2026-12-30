@@ -71,7 +71,7 @@ def llm_answer(question, contexts):
     if os.getenv("ANTHROPIC_API_KEY"):
         try:
             import anthropic
-            r = anthropic.Anthropic().messages.create(model="claude-3-5-haiku-latest",
+            r = anthropic.Anthropic().messages.create(model="claude-haiku-4-5-20251001",
                 max_tokens=250, messages=[{"role": "user", "content": prompt}])
             return r.content[0].text.strip(), "LLM (Anthropic)"
         except Exception as e:
